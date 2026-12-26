@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stray Kids Projet — Galerie, Votes & Classement</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        obsidian: {
+                            800: '#111827',
+                            900: '#09090b',
+                            950: '#030712',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -10px rgba(9, 9, 11, 0.08)',
+                        'royal': '0 10px 25px -5px rgba(29, 78, 216, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f4f4f5; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Custom Range Slider (0 à 10 par pas de 0.5) */
+        input[type="range"].royal-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].royal-slider::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(to right, #1d4ed8 var(--progress, 80%), #e4e4e7 var(--progress, 80%));
+        }
+        input[type="range"].royal-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #ffffff;
+            border: 3.5px solid #1d4ed8;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(9, 9, 11, 0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].royal-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].royal-slider::-moz-range-track {
+            height: 10px;
+            border-radius: 9999px;
+            background: #e4e4e7;
+        }
+        input[type="range"].royal-slider::-moz-range-thumb {
+            background-color: #ffffff;
+            border: 3.5px solid #1d4ed8;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(9, 9, 11, 0.25);
+        }
+
+        .card-img { transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .gallery-card:hover .card-img { transform: scale(1.04); }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal { animation: modalIn 0.22s ease-out forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.28s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-zinc-50 text-obsidian-900 min-h-screen flex flex-col font-sans antialiased selection:bg-royal-700 selection:text-white">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-obsidian-900/95 backdrop-blur-md border-b border-zinc-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="window.switchView('gallery')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-royal-600 to-royal-800 flex items-center justify-center shadow-royal">
+                    <i class="fa-solid fa-star text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">
+                        Stray Kids <span class="text-royal-400">Projet</span>
+                    </h1>
+                    <!-- Sync Status Indicator -->
+                    <div id="sync-badge" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-zinc-400 mt-1">
+                        <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="sync-text">Connexion à Firebase...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs (Desktop) -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-obsidian-950/80 p-1.5 rounded-2xl border border-zinc-800">
+                <button onclick="window.switchView('gallery')" id="nav-gallery" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-regular fa-images"></i> Galerie
+                </button>
+                <button onclick="window.switchView('ranking')" id="nav-ranking" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-trophy"></i> Classement
+                </button>
+                <button onclick="window.switchView('admin')" id="nav-admin" class="hidden px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie"></i> Tableau de bord Admin
+                </button>
+            </nav>
+
+            <!-- Right Actions: Admin Lock / Logout -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-admin-login" onclick="window.openAdminLoginModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-300 bg-obsidian-800 hover:bg-royal-700 hover:text-white border border-zinc-700 hover:border-royal-500 transition-all">
+                    <i class="fa-solid fa-lock text-royal-400"></i>
+                    <span>Admin</span>
+                </button>
+
+                <button id="btn-admin-logout" onclick="window.logoutAdmin()" class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-red-300 bg-red-950/60 hover:bg-red-600 hover:text-white border border-red-900/70 transition-all">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">Déconnexion</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Bar -->
+        <div class="md:hidden flex items-center justify-around border-t border-zinc-800 bg-obsidian-950/90 px-2 py-2 gap-1">
+            <button onclick="window.switchView('gallery')" id="mnav-gallery" class="flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-regular fa-images"></i> Galerie
+            </button>
+            <button onclick="window.switchView('ranking')" id="mnav-ranking" class="flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-trophy"></i> Classement
+            </button>
+            <button onclick="window.switchView('admin')" id="mnav-admin" class="hidden flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                <i class="fa-solid fa-chart-pie"></i> Admin
+            </button>
+        </div>
+    </header>
+
+    <!-- Firebase Error Banner (Hidden unless error) -->
+    <div id="firebase-error-banner" class="hidden bg-red-600 text-white text-xs sm:text-sm py-3 px-4 border-b border-red-700">
+        <div class="max-w-7xl mx-auto flex items-start sm:items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-base shrink-0 mt-0.5 sm:mt-0"></i>
+            <p id="firebase-error-text" class="leading-snug font-medium"></p>
+        </div>
+    </div>
+
+    <!-- Admin Active Banner -->
+    <div id="admin-banner" class="hidden bg-royal-700 text-white text-xs sm:text-sm py-2 px-4 border-b border-royal-600">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                Mode Administrateur actif — Synchronisé en temps réel avec Firestore.
+            </div>
+            <button onclick="window.switchView('admin')" class="underline font-bold hover:text-royal-100">
+                Ouvrir le Tableau de bord Admin
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========== VIEW 1: GALERIE ========== -->
+        <section id="view-gallery" class="animate-fade">
+            <!-- Hero Intro -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 mb-8 border border-zinc-200/80 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 bg-royal-50 text-royal-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 border border-royal-100">
+                        <i class="fa-solid fa-sparkles"></i> Votes en direct
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-obsidian-900 tracking-tight">
+                        Découvrez les créations et notez le travail de chacun sur 10.
+                    </h2>
+                    <p class="text-zinc-500 mt-2 text-sm sm:text-base leading-relaxed">
+                        Cliquez sur « Noter / Donner son avis » pour attribuer une note de 0 à 10 (par pas de 0,5) et laisser un commentaire visible par tout le groupe.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <div class="flex items-center gap-4 bg-zinc-50 border border-zinc-200 px-5 py-3 rounded-2xl">
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-zinc-400 tracking-wider">Œuvres</p>
+                            <p id="hero-count" class="font-extrabold text-xl text-obsidian-900 leading-tight">0</p>
+                        </div>
+                        <div class="w-px h-8 bg-zinc-200"></div>
+                        <div>
+                            <p class="text-[11px] uppercase font-bold text-zinc-400 tracking-wider">Avis</p>
+                            <p id="hero-votes" class="font-extrabold text-xl text-royal-700 leading-tight">0</p>
+                        </div>
+                    </div>
+                    <button onclick="window.switchView('ranking')" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl text-sm font-semibold text-white bg-obsidian-900 hover:bg-royal-700 transition-colors">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        Voir le classement
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search & Sort Toolbar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="window.renderGallery()" placeholder="Rechercher par auteur ou titre..." class="w-full pl-11 pr-10 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700 transition-all shadow-sm">
+                    <button id="clear-search" onclick="window.clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-obsidian-900 p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <label for="sort-select" class="text-sm font-medium text-zinc-500 whitespace-nowrap">
+                        <i class="fa-solid fa-arrow-down-wide-short mr-1.5 text-royal-700"></i>Trier :
+                    </label>
+                    <select id="sort-select" onchange="window.renderGallery()" class="bg-white border border-zinc-200 text-obsidian-900 text-sm font-semibold rounded-2xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700 shadow-sm cursor-pointer">
+                        <option value="rating">Mieux notées</option>
+                        <option value="recent">Plus récentes</option>
+                        <option value="alpha">Ordre alphabétique</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Cards rendered by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-20 px-4 bg-white rounded-3xl border border-dashed border-zinc-300">
+                <div class="w-16 h-16 rounded-2xl bg-royal-50 text-royal-700 flex items-center justify-center text-2xl mb-4">
+                    <i class="fa-regular fa-images"></i>
+                </div>
+                <h3 id="empty-title" class="font-bold text-xl text-obsidian-900">Aucune création pour l'instant.</h3>
+                <p id="empty-subtitle" class="text-zinc-500 text-sm mt-1 max-w-sm">
+                    Reviens bientôt ! Les créations ajoutées apparaîtront ici automatiquement en temps réel.
+                </p>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 2: CLASSEMENT ========== -->
+        <section id="view-ranking" class="hidden animate-fade">
+            <div class="bg-obsidian-900 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-royal-700/25 blur-2xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-amber-400 text-xs font-bold uppercase tracking-widest mb-2">
+                            <i class="fa-solid fa-crown"></i> Palmarès en temps réel
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                            Classement Général
+                        </h2>
+                        <p class="text-zinc-300 text-sm mt-1">
+                            Du meilleur travail au moins bien noté selon la moyenne sur 10.
+                        </p>
+                    </div>
+                    <button onclick="window.switchView('gallery')" class="self-start sm:self-center inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-4 py-2.5 rounded-xl border border-white/15 transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i> Retour à la galerie
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top 3 Podium -->
+            <div id="ranking-podium" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"></div>
+
+            <!-- Full Ranking List -->
+            <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-soft overflow-hidden">
+                <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-obsidian-900">Classement complet</h3>
+                    <span id="ranking-total-label" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-3 py-1 rounded-full">0 création</span>
+                </div>
+                <div id="ranking-list" class="divide-y divide-zinc-100"></div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 3: TABLEAU DE BORD ADMIN ========== -->
+        <section id="view-admin" class="hidden animate-fade space-y-8">
+            <!-- Admin Stats Header -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200/80 shadow-soft">
+                    <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Créations</p>
+                    <p id="kpi-creations" class="font-extrabold text-3xl text-obsidian-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200/80 shadow-soft">
+                    <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Total votes</p>
+                    <p id="kpi-votes" class="font-extrabold text-3xl text-royal-700 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-zinc-200/80 shadow-soft">
+                    <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">Moyenne globale</p>
+                    <p class="font-extrabold text-3xl text-obsidian-900 mt-1">
+                        <span id="kpi-avg">—</span><span class="text-base font-semibold text-zinc-400">/10</span>
+                    </p>
+                </div>
+                <div class="bg-obsidian-900 rounded-2xl p-5 text-white shadow-lg">
+                    <p class="text-xs font-bold uppercase tracking-wider text-zinc-400">N°1 Actuel</p>
+                    <p id="kpi-top" class="font-bold text-lg text-royal-400 mt-2 truncate">—</p>
+                </div>
+            </div>
+
+            <!-- Add Creation Card + Admin Settings -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Formulaire Ajouter une création -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-zinc-200/80 shadow-soft overflow-hidden">
+                    <div class="bg-obsidian-900 px-6 py-4 text-white flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-royal-700 flex items-center justify-center">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg leading-tight">Ajouter une création</h3>
+                            <p class="text-xs text-zinc-400">Compression automatique (max 900px, JPEG 0.72) pour Firestore</p>
+                        </div>
+                    </div>
+
+                    <form id="admin-add-form" onsubmit="window.handleAddCreation(event)" class="p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="add-author" class="block text-sm font-semibold text-obsidian-900 mb-1.5">
+                                    Nom de la personne <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="add-author" required placeholder="Ex: Camille, Félix..." class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                            </div>
+                            <div>
+                                <label for="add-title" class="block text-sm font-semibold text-obsidian-900 mb-1.5">
+                                    Titre / description <span class="text-zinc-400 font-normal">(optionnel)</span>
+                                </label>
+                                <input type="text" id="add-title" placeholder="Ex: Affiche Concept Bleu" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <!-- File Import -->
+                            <div>
+                                <label class="block text-sm font-semibold text-obsidian-900 mb-1.5">Importer depuis téléphone / PC</label>
+                                <label for="add-file" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-300 hover:border-royal-700 rounded-2xl cursor-pointer bg-zinc-50 hover:bg-royal-50/40 transition-all text-center p-4">
+                                    <i class="fa-solid fa-cloud-arrow-up text-royal-700 text-2xl mb-1.5"></i>
+                                    <span class="text-xs font-semibold text-obsidian-900">Choisir une image</span>
+                                    <span class="text-[11px] text-zinc-500 mt-0.5">Compressée automatiquement</span>
+                                    <input id="add-file" type="file" accept="image/*" class="hidden" onchange="window.handleFileSelect(event)">
+                                </label>
+                            </div>
+
+                            <!-- Preview or URL -->
+                            <div class="space-y-3">
+                                <div>
+                                    <label for="add-url" class="block text-sm font-semibold text-obsidian-900 mb-1.5">Ou lien URL d'image (optionnel)</label>
+                                    <input type="url" id="add-url" oninput="window.handleUrlInput(this.value)" placeholder="https://exemple.com/image.jpg" class="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                                </div>
+                                <div id="add-preview-box" class="hidden relative h-24 rounded-xl overflow-hidden bg-obsidian-950 border border-zinc-200 flex items-center justify-center">
+                                    <img id="add-preview-img" src="" alt="Aperçu" class="h-full w-full object-contain">
+                                    <span id="add-preview-info" class="absolute bottom-1 right-1 bg-obsidian-900/80 text-white text-[10px] px-2 py-0.5 rounded-md font-medium"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="add-error" class="hidden text-xs text-red-600 font-semibold"></p>
+
+                        <div class="flex justify-end">
+                            <button type="submit" id="add-submit-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white bg-royal-700 hover:bg-royal-600 shadow-royal transition-all disabled:opacity-60">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Publier sur Firestore</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Paramètres Admin -->
+                <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-soft overflow-hidden flex flex-col">
+                    <div class="bg-zinc-900 px-6 py-4 text-white flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+                            <i class="fa-solid fa-key text-royal-400 text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg leading-tight">Paramètres Admin</h3>
+                            <p class="text-xs text-zinc-400">Stocké dans Firestore (config/settings)</p>
+                        </div>
+                    </div>
+                    <form onsubmit="window.handleUpdateAdminCode(event)" class="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <label for="settings-new-code" class="block text-sm font-semibold text-obsidian-900 mb-1.5">Nouveau code secret Admin</label>
+                            <input type="password" id="settings-new-code" required minlength="4" placeholder="Minimum 4 caractères" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                            <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                                Ce code sera synchronisé dans Firestore pour déverrouiller le mode Admin depuis n'importe quel appareil.
+                            </p>
+                        </div>
+                        <button type="submit" id="settings-submit-btn" class="w-full py-3 rounded-xl text-sm font-semibold text-white bg-obsidian-900 hover:bg-royal-700 transition-colors">
+                            Enregistrer le nouveau code
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liste des créations existantes & modération -->
+            <div class="bg-white rounded-3xl border border-zinc-200/80 shadow-soft overflow-hidden">
+                <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-obsidian-900">Créations existantes & Modération des avis</h3>
+                    <span id="admin-creations-badge" class="text-xs font-semibold text-royal-700 bg-royal-50 px-3 py-1 rounded-full border border-royal-100">0</span>
+                </div>
+                <div id="admin-creations-list" class="divide-y divide-zinc-100"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-obsidian-950 text-zinc-400 border-t border-zinc-800/80 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-royal-700 flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <span class="font-bold text-white">Stray Kids Projet</span>
+            </div>
+            <p class="text-xs text-zinc-500 text-center">
+                Synchronisé en temps réel avec Firebase Firestore &bull; Compatible mobile & ordinateur
+            </p>
+            <p class="text-xs text-zinc-500">&copy; 2026 Stray Kids Projet</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: CONNEXION ADMIN ==================== -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian-950/75 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-modal border border-zinc-100">
+            <div class="bg-obsidian-900 px-6 py-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-royal-700 flex items-center justify-center">
+                        <i class="fa-solid fa-lock text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg leading-tight">Accès Admin</h3>
+                        <p class="text-xs text-zinc-400">Entrez le code secret</p>
+                    </div>
+                </div>
+                <button onclick="window.closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="window.handleAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="admin-code-input" class="block text-sm font-semibold text-obsidian-900 mb-1.5">Code secret</label>
+                    <input type="password" id="admin-code-input" required placeholder="••••••••" autocomplete="off" class="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-semibold tracking-widest text-center focus:outline-none focus:bg-white focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                    <p id="admin-login-error" class="hidden text-xs text-red-600 font-semibold mt-2 text-center">
+                        Code incorrect. Veuillez réessayer.
+                    </p>
+                </div>
+                <button type="submit" class="w-full bg-royal-700 hover:bg-royal-600 text-white font-semibold py-3 rounded-xl shadow-royal transition-all text-sm">
+                    Se connecter
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NOTER & VOIR LES AVIS ==================== -->
+    <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian-950/75 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col lg:flex-row overflow-hidden animate-modal border border-zinc-100">
+            <!-- Left: Image -->
+            <div class="lg:w-1/2 bg-obsidian-950 relative flex flex-col justify-between min-h-[220px] lg:min-h-0">
+                <img id="rm-image" src="" alt="" class="w-full h-60 lg:h-full object-contain bg-obsidian-950">
+                <button onclick="window.closeReviewModal()" class="lg:hidden absolute top-3 right-3 w-9 h-9 rounded-full bg-obsidian-900/80 text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/80 to-transparent p-5 text-white">
+                    <div class="flex items-end justify-between gap-3">
+                        <div>
+                            <p id="rm-author" class="font-bold text-xl leading-tight"></p>
+                            <p id="rm-title" class="text-sm text-zinc-300 mt-0.5"></p>
+                        </div>
+                        <div class="bg-royal-700 px-3.5 py-2 rounded-2xl text-center shadow-royal shrink-0 border border-royal-400/30">
+                            <span id="rm-avg" class="font-extrabold text-xl leading-none">—</span>
+                            <span class="text-xs text-royal-100 font-semibold">/10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Form & Reviews -->
+            <div class="lg:w-1/2 flex flex-col max-h-[62vh] lg:max-h-[92vh]">
+                <div class="hidden lg:flex items-center justify-between px-6 py-4 border-b border-zinc-100 shrink-0">
+                    <h3 class="font-bold text-lg text-obsidian-900 flex items-center gap-2">
+                        <i class="fa-solid fa-star text-royal-700"></i> Noter / Donner son avis
+                    </h3>
+                    <button onclick="window.closeReviewModal()" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto p-6 space-y-6 flex-1">
+                    <form id="review-form" onsubmit="window.handleAddVote(event)" class="bg-zinc-50 rounded-2xl p-5 border border-zinc-200/80 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <label for="rating-slider" class="text-sm font-bold text-obsidian-900">Votre note sur 10</label>
+                            <div class="flex items-baseline gap-1 bg-obsidian-900 text-white px-4 py-1.5 rounded-xl">
+                                <span id="rating-display" class="font-extrabold text-2xl text-royal-400 leading-none">8</span>
+                                <span class="text-xs font-medium text-zinc-300">/ 10</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rating-slider" min="0" max="10" step="0.5" value="8" oninput="window.updateRatingDisplay(this.value)" class="royal-slider w-full">
+                        <div class="flex justify-between text-[11px] font-semibold text-zinc-400 px-0.5">
+                            <span>0</span><span>2.5</span><span>5</span><span>7.5</span><span>10</span>
+                        </div>
+
+                        <div>
+                            <label for="reviewer-name" class="block text-xs font-semibold text-zinc-600 mb-1">Votre pseudo (optionnel)</label>
+                            <input type="text" id="reviewer-name" placeholder="Anonyme" class="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700">
+                        </div>
+
+                        <div>
+                            <label for="review-comment" class="block text-xs font-semibold text-zinc-600 mb-1">Votre avis / commentaire <span class="text-red-500">*</span></label>
+                            <textarea id="review-comment" required rows="3" placeholder="Partagez ce que vous pensez de ce travail..." class="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-royal-700/20 focus:border-royal-700 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" id="review-submit-btn" class="w-full inline-flex items-center justify-center gap-2 bg-royal-700 hover:bg-royal-600 text-white font-semibold py-2.5 px-4 rounded-xl shadow-royal transition-all text-sm disabled:opacity-60">
+                            <i class="fa-solid fa-paper-plane"></i> Envoyer ma note
+                        </button>
+                    </form>
+
+                    <div>
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-zinc-500 mb-3">
+                            Avis reçus (<span id="rm-reviews-count">0</span>)
+                        </h4>
+                        <div id="rm-reviews-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMATION ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-obsidian-950/75 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center animate-modal border border-zinc-100">
+            <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-regular fa-trash-can"></i>
+            </div>
+            <h3 id="confirm-title" class="font-bold text-xl text-obsidian-900">Confirmer</h3>
+            <p id="confirm-message" class="text-sm text-zinc-500 mt-2 leading-relaxed"></p>
+            <div class="flex items-center gap-3 mt-6">
+                <button onclick="window.closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-600 bg-zinc-100 hover:bg-zinc-200">Annuler</button>
+                <button id="confirm-btn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ZOOM IMAGE ==================== -->
+    <div id="zoom-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-obsidian-950/90 modal-backdrop" onclick="window.closeZoomModal()">
+        <button class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="zoom-image" src="" alt="Agrandissement" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-obsidian-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-zinc-700 flex items-center gap-3 text-sm font-medium whitespace-nowrap">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-royal-400"></i>
+            <span id="toast-text">Action effectuée</span>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            getDoc,
+            setDoc,
+            serverTimestamp,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Configuration Firebase fournie
+        const firebaseConfig = {
+            apiKey: "AIzaSyCe5bNbGNEKWu_5vKlkC0u84ixyL8hUOv8",
+            authDomain: "stray-kids-projet.firebaseapp.com",
+            projectId: "stray-kids-projet",
+            storageBucket: "stray-kids-projet.firebasestorage.app",
+            messagingSenderId: "185715285333",
+            appId: "1:185715285333:web:3afa34f5da9b321c65a3dc"
+        };
+
+        const DEFAULT_ADMIN_CODE = "SKZ2026";
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // State
+        let creations = [];
+        let adminCode = DEFAULT_ADMIN_CODE;
+        let isAdmin = false;
+        let currentView = 'gallery';
+        let activeCreationId = null;
+        let compressedImageDataUrl = '';
+        let confirmCallback = null;
+
+        // ==================== SYNC STATUS ====================
+        function setSyncStatus(status, message) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            const banner = document.getElementById('firebase-error-banner');
+            const bannerText = document.getElementById('firebase-error-text');
+
+            if (status === 'online') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                text.textContent = 'En ligne • Synchronisé';
+                banner.classList.add('hidden');
+            } else if (status === 'error') {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+                text.textContent = 'Erreur de synchronisation';
+                bannerText.textContent = message;
+                banner.classList.remove('hidden');
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+                text.textContent = message || 'Connexion...';
+            }
+        }
+
+        function handleFirestoreError(err) {
+            console.error('Firestore Error:', err);
+            if (err.code === 'permission-denied') {
+                setSyncStatus('error', "Accès refusé par Firestore : vérifiez que vos règles de sécurité Firestore autorisent la lecture et l'écriture (mode test).");
+            } else if (err.code === 'not-found' || (err.message && err.message.includes('database'))) {
+                setSyncStatus('error', "Base Firestore introuvable : ouvrez Firebase Console → Build → Firestore Database → Créer une base de données (mode test).");
+            } else {
+                setSyncStatus('error', `Erreur Firestore : ${err.message || err.code}`);
+            }
+        }
+
+        // ==================== REAL-TIME LISTENERS ====================
+        async function loadAdminCode() {
+            try {
+                const snap = await getDoc(doc(db, 'config', 'settings'));
+                if (snap.exists() && snap.data().adminCode) {
+                    adminCode = String(snap.data().adminCode);
+                }
+            } catch (e) {
+                console.warn('Utilisation du code Admin par défaut (config/settings non lisible).');
+            }
+        }
+
+        function startRealtimeSync() {
+            loadAdminCode();
+
+            // Live listener on config/settings
+            onSnapshot(doc(db, 'config', 'settings'), (snap) => {
+                if (snap.exists() && snap.data().adminCode) {
+                    adminCode = String(snap.data().adminCode);
+                }
+            }, () => {});
+
+            // Live listener on creations collection
+            const q = query(collection(db, 'creations'), orderBy('createdAt', 'desc'));
+            onSnapshot(q, (snapshot) => {
+                creations = snapshot.docs.map(d => ({
+                    id: d.id,
+                    ...d.data(),
+                    votes: Array.isArray(d.data().votes) ? d.data().votes : []
+                }));
+                setSyncStatus('online');
+                refreshCurrentViews();
+                if (activeCreationId) {
+                    const updated = creations.find(c => c.id === activeCreationId);
+                    if (updated) renderModalReviews(updated);
+                }
+            }, (err) => {
+                handleFirestoreError(err);
+            });
+        }
+
+        // ==================== HELPERS ====================
+        function getAverageRating(item) {
+            if (!item.votes || item.votes.length === 0) return null;
+            const sum = item.votes.reduce((acc, v) => acc + Number(v.rating || 0), 0);
+            return sum / item.votes.length;
+        }
+
+        function formatAvg(avg) {
+            if (avg === null) return '—';
+            const rounded = Math.round(avg * 10) / 10;
+            return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1).replace('.', ',');
+        }
+
+        function getSortedByRanking() {
+            return creations.slice().sort((a, b) => {
+                const avgA = getAverageRating(a);
+                const avgB = getAverageRating(b);
+                if (avgA === null && avgB === null) return 0;
+                if (avgA === null) return 1;
+                if (avgB === null) return -1;
+                if (avgB !== avgA) return avgB - avgA;
+                return (b.votes?.length || 0) - (a.votes?.length || 0);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-text').textContent = message;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-red-400'
+                : 'fa-solid fa-circle-check text-royal-400';
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        function refreshCurrentViews() {
+            if (currentView === 'gallery') window.renderGallery();
+            if (currentView === 'ranking') window.renderRanking();
+            if (currentView === 'admin') window.renderAdminDashboard();
+            // Always update hero counters
+            const totalVotes = creations.reduce((acc, item) => acc + (item.votes ? item.votes.length : 0), 0);
+            document.getElementById('hero-count').textContent = creations.length;
+            document.getElementById('hero-votes').textContent = totalVotes;
+        }
+
+        // ==================== IMAGE COMPRESSION (CANVAS) ====================
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("Impossible de lire le fichier image."));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("Fichier image invalide."));
+                    img.onload = () => {
+                        const maxWidth = 900;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                        resolve({ dataUrl, width, height });
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== NAVIGATION & MODES ====================
+        window.switchView = function(view) {
+            if (view === 'admin' && !isAdmin) {
+                window.openAdminLoginModal();
+                return;
+            }
+            currentView = view;
+
+            document.getElementById('view-gallery').classList.toggle('hidden', view !== 'gallery');
+            document.getElementById('view-ranking').classList.toggle('hidden', view !== 'ranking');
+            document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+
+            ['gallery', 'ranking', 'admin'].forEach(v => {
+                const desk = document.getElementById(`nav-${v}`);
+                const mob = document.getElementById(`mnav-${v}`);
+                const active = v === view;
+                if (desk) {
+                    desk.className = `${v === 'admin' && !isAdmin ? 'hidden' : ''} px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${active ? 'bg-royal-700 text-white shadow-royal' : 'text-zinc-300 hover:text-white hover:bg-white/5'}`;
+                }
+                if (mob) {
+                    mob.className = `${v === 'admin' && !isAdmin ? 'hidden' : ''} flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${active ? 'bg-royal-700 text-white' : 'text-zinc-400 hover:text-white'}`;
+                }
+            });
+
+            refreshCurrentViews();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function updateAdminUI() {
+            document.getElementById('btn-admin-login').classList.toggle('hidden', isAdmin);
+            const logoutBtn = document.getElementById('btn-admin-logout');
+            logoutBtn.classList.toggle('hidden', !isAdmin);
+            logoutBtn.classList.toggle('inline-flex', isAdmin);
+            document.getElementById('admin-banner').classList.toggle('hidden', !isAdmin);
+            document.getElementById('nav-admin').classList.toggle('hidden', !isAdmin);
+            document.getElementById('mnav-admin').classList.toggle('hidden', !isAdmin);
+            window.switchView(isAdmin ? currentView : (currentView === 'admin' ? 'gallery' : currentView));
+        }
+
+        // ==================== ADMIN LOGIN / SETTINGS ====================
+        window.openAdminLoginModal = function() {
+            document.getElementById('admin-code-input').value = '';
+            document.getElementById('admin-login-error').classList.add('hidden');
+            const m = document.getElementById('admin-login-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setTimeout(() => document.getElementById('admin-code-input').focus(), 100);
+        };
+
+        window.closeAdminLoginModal = function() {
+            const m = document.getElementById('admin-login-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const entered = document.getElementById('admin-code-input').value.trim();
+            if (entered === adminCode) {
+                isAdmin = true;
+                window.closeAdminLoginModal();
+                currentView = 'admin';
+                updateAdminUI();
+                showToast('Connecté au Tableau de bord Admin.');
+            } else {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            }
+        };
+
+        window.logoutAdmin = function() {
+            isAdmin = false;
+            currentView = 'gallery';
+            updateAdminUI();
+            showToast('Déconnecté — Mode Visiteur activé.');
+        };
+
+        window.handleUpdateAdminCode = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const newCode = document.getElementById('settings-new-code').value.trim();
+            if (newCode.length < 4) return;
+            const btn = document.getElementById('settings-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Enregistrement...';
+            try {
+                await setDoc(doc(db, 'config', 'settings'), { adminCode: newCode }, { merge: true });
+                adminCode = newCode;
+                document.getElementById('settings-new-code').value = '';
+                showToast('Code secret Admin mis à jour dans Firestore !');
+            } catch (err) {
+                handleFirestoreError(err);
+                showToast('Erreur lors de la mise à jour du code.', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Enregistrer le nouveau code';
+            }
+        };
+
+        // ==================== ADD CREATION (ADMIN) ====================
+        window.handleFileSelect = async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const errEl = document.getElementById('add-error');
+            errEl.classList.add('hidden');
+            try {
+                const { dataUrl, width, height } = await compressImageFile(file);
+                compressedImageDataUrl = dataUrl;
+                document.getElementById('add-url').value = '';
+                document.getElementById('add-preview-img').src = dataUrl;
+                const kb = Math.round((dataUrl.length * 0.75) / 1024);
+                document.getElementById('add-preview-info').textContent = `${width}×${height}px • ~${kb} Ko`;
+                document.getElementById('add-preview-box').classList.remove('hidden');
+            } catch (err) {
+                errEl.textContent = err.message;
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        window.handleUrlInput = function(val) {
+            const trimmed = val.trim();
+            if (trimmed) {
+                compressedImageDataUrl = '';
+                document.getElementById('add-file').value = '';
+                document.getElementById('add-preview-img').src = trimmed;
+                document.getElementById('add-preview-info').textContent = 'URL externe';
+                document.getElementById('add-preview-box').classList.remove('hidden');
+                document.getElementById('add-error').classList.add('hidden');
+            }
+        };
+
+        window.handleAddCreation = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const author = document.getElementById('add-author').value.trim();
+            const title = document.getElementById('add-title').value.trim();
+            const urlVal = document.getElementById('add-url').value.trim();
+            const image = compressedImageDataUrl || urlVal;
+            const errEl = document.getElementById('add-error');
+
+            if (!author) {
+                errEl.textContent = "Le nom de la personne est obligatoire.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (!image) {
+                errEl.textContent = "Veuillez importer une image ou indiquer une URL d'image.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            const btn = document.getElementById('add-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publication...';
+
+            try {
+                await addDoc(collection(db, 'creations'), {
+                    author,
+                    title,
+                    image,
+                    votes: [],
+                    createdAt: serverTimestamp()
+                });
+                document.getElementById('admin-add-form').reset();
+                compressedImageDataUrl = '';
+                document.getElementById('add-preview-box').classList.add('hidden');
+                document.getElementById('add-preview-img').src = '';
+                showToast(`Création de ${author} publiée en ligne !`);
+            } catch (err) {
+                handleFirestoreError(err);
+                showToast("Impossible de publier la création.", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Publier sur Firestore</span>';
+            }
+        };
+
+        // ==================== RENDER GALLERY ====================
+        window.clearSearch = function() {
+            document.getElementById('search-input').value = '';
+            window.renderGallery();
+        };
+
+        window.renderGallery = function() {
+            const queryText = document.getElementById('search-input').value.trim().toLowerCase();
+            const sortBy = document.getElementById('sort-select').value;
+            document.getElementById('clear-search').classList.toggle('hidden', queryText.length === 0);
+
+            let filtered = creations.filter(item =>
+                (item.author || '').toLowerCase().includes(queryText) ||
+                (item.title || '').toLowerCase().includes(queryText)
+            );
+
+            if (sortBy === 'rating') {
+                filtered.sort((a, b) => (getAverageRating(b) ?? -1) - (getAverageRating(a) ?? -1));
+            } else if (sortBy === 'alpha') {
+                filtered.sort((a, b) => (a.author || '').localeCompare(b.author || '', 'fr'));
+            }
+            // 'recent' already ordered by createdAt desc from Firestore
+
+            const grid = document.getElementById('gallery-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                empty.classList.add('flex');
+                document.getElementById('empty-title').textContent = creations.length === 0
+                    ? "Aucune création pour l'instant."
+                    : "Aucun résultat trouvé.";
+                document.getElementById('empty-subtitle').textContent = creations.length === 0
+                    ? "Reviens bientôt ! Les œuvres ajoutées apparaîtront ici en temps réel."
+                    : "Essayez un autre nom ou mot-clé.";
+                return;
+            }
+            empty.classList.add('hidden');
+            empty.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(item => {
+                const avg = getAverageRating(item);
+                const voteCount = item.votes?.length || 0;
+                const badgeClass = avg !== null ? 'bg-royal-700 text-white shadow-royal' : 'bg-obsidian-900/85 text-zinc-200';
+                return `
+                    <article class="gallery-card bg-white rounded-3xl overflow-hidden border border-zinc-200/80 shadow-soft hover:shadow-xl transition-all duration-300 flex flex-col">
+                        <div class="relative aspect-[4/3] bg-obsidian-950 overflow-hidden cursor-pointer group" onclick="window.openZoomModal('${item.id}')">
+                            <img src="${item.image}" alt="${escapeHtml(item.title || item.author)}" class="card-img w-full h-full object-cover" loading="lazy">
+                            <div class="absolute top-3.5 left-3.5 ${badgeClass} px-3.5 py-1.5 rounded-2xl flex items-baseline gap-1 backdrop-blur-sm border border-white/15">
+                                <i class="fa-solid fa-star text-xs text-amber-300 mr-0.5 self-center"></i>
+                                <span class="font-extrabold text-base leading-none">${formatAvg(avg)}</span>
+                                <span class="text-[11px] opacity-80 font-semibold">/10</span>
+                            </div>
+                            <div class="absolute bottom-3 right-3 bg-obsidian-900/70 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5">
+                                <i class="fa-solid fa-expand"></i> Agrandir
+                            </div>
+                        </div>
+
+                        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-lg text-obsidian-900 leading-snug">${escapeHtml(item.author)}</h3>
+                                <p class="text-sm text-zinc-500 mt-0.5 truncate">${item.title ? escapeHtml(item.title) : '<span class="italic text-zinc-400">Sans titre</span>'}</p>
+                            </div>
+                            <div class="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
+                                    <i class="fa-regular fa-comment-dots text-royal-700"></i> ${voteCount} avis
+                                </span>
+                                <button onclick="window.openReviewModal('${item.id}')" class="inline-flex items-center gap-2 bg-obsidian-900 hover:bg-royal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+                                    <i class="fa-solid fa-star"></i> Noter / Donner son avis
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        // ==================== RENDER RANKING ====================
+        window.renderRanking = function() {
+            const ranked = getSortedByRanking();
+            document.getElementById('ranking-total-label').textContent = `${ranked.length} création${ranked.length > 1 ? 's' : ''}`;
+
+            const podium = document.getElementById('ranking-podium');
+            const list = document.getElementById('ranking-list');
+
+            if (ranked.length === 0) {
+                podium.innerHTML = '';
+                list.innerHTML = `<div class="p-12 text-center text-zinc-400 text-sm">Aucune création pour l'instant. Reviens bientôt !</div>`;
+                return;
+            }
+
+            const medals = [
+                { icon: 'fa-crown', bg: 'from-amber-400 to-yellow-600', ring: 'border-amber-400/70', label: '1er' },
+                { icon: 'fa-medal', bg: 'from-zinc-300 to-zinc-500', ring: 'border-zinc-300/70', label: '2e' },
+                { icon: 'fa-award', bg: 'from-orange-400 to-amber-700', ring: 'border-orange-400/70', label: '3e' }
+            ];
+
+            podium.innerHTML = ranked.slice(0, 3).map((item, idx) => {
+                const m = medals[idx];
+                const avg = getAverageRating(item);
+                const votes = item.votes?.length || 0;
+                return `
+                    <div onclick="window.openReviewModal('${item.id}')" class="cursor-pointer bg-white rounded-3xl overflow-hidden border-2 ${m.ring} shadow-soft hover:shadow-xl transition-all flex flex-col">
+                        <div class="relative h-44 bg-obsidian-950 overflow-hidden">
+                            <img src="${item.image}" alt="" class="w-full h-full object-cover" loading="lazy">
+                            <div class="absolute top-3 left-3 bg-gradient-to-br ${m.bg} text-white px-3 py-1.5 rounded-xl font-extrabold text-sm flex items-center gap-1.5 shadow-lg">
+                                <i class="fa-solid ${m.icon}"></i> ${m.label}
+                            </div>
+                        </div>
+                        <div class="p-5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-bold text-lg text-obsidian-900 truncate">${escapeHtml(item.author)}</p>
+                                <p class="text-xs text-zinc-500 truncate">${item.title ? escapeHtml(item.title) : 'Sans titre'}</p>
+                                <p class="text-[11px] font-semibold text-zinc-400 mt-1">${votes} vote${votes > 1 ? 's' : ''}</p>
+                            </div>
+                            <div class="bg-royal-700 text-white px-3.5 py-2 rounded-2xl text-center shrink-0 shadow-royal">
+                                <span class="font-extrabold text-xl leading-none">${formatAvg(avg)}</span>
+                                <span class="text-[11px] text-royal-100">/10</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.innerHTML = ranked.map((item, idx) => {
+                const avg = getAverageRating(item);
+                const votes = item.votes?.length || 0;
+                const percent = avg !== null ? Math.round(avg * 10) : 0;
+                return `
+                    <div onclick="window.openReviewModal('${item.id}')" class="cursor-pointer px-4 sm:px-6 py-4 flex items-center gap-4 hover:bg-zinc-50 transition-colors">
+                        <div class="w-9 h-9 rounded-xl ${idx === 0 ? 'bg-amber-100 text-amber-700' : idx === 1 ? 'bg-zinc-200 text-zinc-700' : idx === 2 ? 'bg-orange-100 text-orange-700' : 'bg-zinc-100 text-zinc-500'} font-extrabold text-sm flex items-center justify-center shrink-0">
+                            #${idx + 1}
+                        </div>
+                        <img src="${item.image}" alt="" class="w-14 h-11 rounded-xl object-cover bg-obsidian-950 shrink-0" loading="lazy">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-obsidian-900 truncate">${escapeHtml(item.author)}</p>
+                            <p class="text-xs text-zinc-500 truncate">${item.title ? escapeHtml(item.title) : 'Sans titre'}</p>
+                            <div class="w-full max-w-[200px] h-2 bg-zinc-100 rounded-full mt-1.5 overflow-hidden">
+                                <div class="h-full bg-royal-700 rounded-full transition-all duration-500" style="width:${percent}%"></div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="font-extrabold text-lg text-royal-700 leading-none">
+                                ${formatAvg(avg)}<span class="text-xs text-zinc-400 font-semibold">/10</span>
+                            </p>
+                            <p class="text-[11px] font-medium text-zinc-400 mt-1">${votes} vote${votes > 1 ? 's' : ''}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== RENDER ADMIN DASHBOARD ====================
+        window.renderAdminDashboard = function() {
+            const ranked = getSortedByRanking();
+            let totalVotes = 0;
+            let ratingSum = 0;
+            creations.forEach(item => {
+                (item.votes || []).forEach(v => {
+                    totalVotes++;
+                    ratingSum += Number(v.rating || 0);
+                });
+            });
+
+            document.getElementById('kpi-creations').textContent = creations.length;
+            document.getElementById('kpi-votes').textContent = totalVotes;
+            document.getElementById('kpi-avg').textContent = totalVotes > 0 ? formatAvg(ratingSum / totalVotes) : '—';
+            const top = ranked[0];
+            document.getElementById('kpi-top').textContent = top && getAverageRating(top) !== null
+                ? `${top.author} (${formatAvg(getAverageRating(top))}/10)`
+                : '—';
+            document.getElementById('admin-creations-badge').textContent = `${creations.length} création${creations.length > 1 ? 's' : ''}`;
+
+            const container = document.getElementById('admin-creations-list');
+            if (ranked.length === 0) {
+                container.innerHTML = `<div class="p-10 text-center text-zinc-400 text-sm">Aucune création enregistrée dans Firestore pour le moment.</div>`;
+                return;
+            }
+
+            container.innerHTML = ranked.map((item, idx) => {
+                const avg = getAverageRating(item);
+                const votes = item.votes || [];
+                const reviewsHtml = votes.length === 0
+                    ? `<p class="text-xs text-zinc-400 italic mt-2">Aucun avis pour cette création.</p>`
+                    : `<div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${votes.slice().reverse().map(v => `
+                            <div class="bg-zinc-50 border border-zinc-200 rounded-xl p-3 flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-obsidian-900">${escapeHtml(v.name || 'Anonyme')}</span>
+                                        <span class="bg-royal-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md">${escapeHtml(String(v.rating).replace('.', ','))}/10</span>
+                                    </div>
+                                    <p class="text-xs text-zinc-600 mt-1 break-words">${escapeHtml(v.comment)}</p>
+                                </div>
+                                <button onclick="window.confirmDeleteVote('${item.id}', '${v.id}')" title="Supprimer cet avis" class="text-zinc-400 hover:text-red-600 p-1 shrink-0">
+                                    <i class="fa-regular fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>`;
+
+                return `
+                    <div class="p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-600 font-bold text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+                                <img src="${item.image}" alt="" class="w-16 h-12 rounded-xl object-cover bg-obsidian-950 shrink-0 cursor-pointer" onclick="window.openZoomModal('${item.id}')">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-obsidian-900 truncate">${escapeHtml(item.author)}</p>
+                                    <p class="text-xs text-zinc-500 truncate">${item.title ? escapeHtml(item.title) : 'Sans titre'}</p>
+                                    <div class="flex items-center gap-3 mt-1 text-xs">
+                                        <span class="font-bold text-royal-700">${formatAvg(avg)}/10</span>
+                                        <span class="text-zinc-400">${votes.length} vote${votes.length > 1 ? 's' : ''}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="window.confirmDeleteCreation('${item.id}')" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-colors shrink-0">
+                                <i class="fa-regular fa-trash-can"></i> Supprimer la création
+                            </button>
+                        </div>
+                        ${reviewsHtml}
+                    </div>
+                `;
+            }).join('');
+        };
+
+        // ==================== REVIEW MODAL & VOTING ====================
+        window.openReviewModal = function(id) {
+            const item = creations.find(c => c.id === id);
+            if (!item) return;
+            activeCreationId = id;
+            document.getElementById('rm-image').src = item.image;
+            document.getElementById('rm-author').textContent = item.author;
+            document.getElementById('rm-title').textContent = item.title || 'Sans titre';
+            document.getElementById('review-form').reset();
+            window.updateRatingDisplay(8);
+            renderModalReviews(item);
+            const m = document.getElementById('review-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeReviewModal = function() {
+            const m = document.getElementById('review-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            activeCreationId = null;
+        };
+
+        window.updateRatingDisplay = function(val) {
+            const num = parseFloat(val);
+            document.getElementById('rating-display').textContent = Number.isInteger(num) ? num : num.toFixed(1).replace('.', ',');
+            document.getElementById('rating-slider').style.setProperty('--progress', (num * 10) + '%');
+        };
+
+        function renderModalReviews(item) {
+            const avg = getAverageRating(item);
+            document.getElementById('rm-avg').textContent = formatAvg(avg);
+            const votes = item.votes || [];
+            document.getElementById('rm-reviews-count').textContent = votes.length;
+
+            const list = document.getElementById('rm-reviews-list');
+            if (votes.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 bg-zinc-50 rounded-2xl border border-dashed border-zinc-200 text-zinc-400 text-sm">Aucun avis pour l'instant. Soyez le premier à noter !</div>`;
+                return;
+            }
+
+            list.innerHTML = votes.slice().reverse().map(v => {
+                const delBtn = isAdmin ? `
+                    <button onclick="window.confirmDeleteVote('${item.id}', '${v.id}')" title="Supprimer (Admin)" class="text-zinc-300 hover:text-red-500 p-1">
+                        <i class="fa-regular fa-trash-can text-xs"></i>
+                    </button>
+                ` : '';
+                return `
+                    <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-royal-50 text-royal-700 font-bold text-xs flex items-center justify-center uppercase">
+                                    ${escapeHtml((v.name || 'A').charAt(0))}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-obsidian-900 leading-tight">${escapeHtml(v.name || 'Anonyme')}</p>
+                                    <p class="text-[11px] text-zinc-400">${escapeHtml(v.date || '')}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-royal-700 text-white px-2.5 py-1 rounded-xl text-xs font-bold">${escapeHtml(String(v.rating).replace('.', ','))}<span class="text-[10px] text-royal-100 font-normal">/10</span></span>
+                                ${delBtn}
+                            </div>
+                        </div>
+                        <p class="text-sm text-zinc-600 mt-3 leading-relaxed">${escapeHtml(v.comment)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.handleAddVote = async function(e) {
+            e.preventDefault();
+            if (!activeCreationId) return;
+            const item = creations.find(c => c.id === activeCreationId);
+            if (!item) return;
+
+            const rating = parseFloat(document.getElementById('rating-slider').value);
+            const name = document.getElementById('reviewer-name').value.trim() || 'Anonyme';
+            const comment = document.getElementById('review-comment').value.trim();
+            if (!comment) return;
+
+            const btn = document.getElementById('review-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi...';
+
+            const newVote = {
+                id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name,
+                rating,
+                comment,
+                date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+
+            try {
+                const updatedVotes = [...(item.votes || []), newVote];
+                await updateDoc(doc(db, 'creations', item.id), { votes: updatedVotes });
+                document.getElementById('review-form').reset();
+                window.updateRatingDisplay(8);
+                showToast('Merci ! Votre note a été enregistrée.');
+            } catch (err) {
+                handleFirestoreError(err);
+                showToast("Erreur lors de l'envoi de votre note.", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Envoyer ma note';
+            }
+        };
+
+        // ==================== CONFIRM / DELETE (ADMIN) ====================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        window.closeConfirmModal = function() {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-btn').addEventListener('click', async () => {
+            if (confirmCallback) await confirmCallback();
+            window.closeConfirmModal();
+        });
+
+        window.confirmDeleteCreation = function(id) {
+            if (!isAdmin) return;
+            const item = creations.find(c => c.id === id);
+            if (!item) return;
+            openConfirmModal(
+                'Supprimer cette création ?',
+                `Le travail de "${item.author}" et tous ses avis seront définitivement supprimés de Firestore.`,
+                async () => {
+                    try {
+                        await deleteDoc(doc(db, 'creations', id));
+                        showToast('Création supprimée.');
+                    } catch (err) {
+                        handleFirestoreError(err);
+                        showToast('Erreur lors de la suppression.', true);
+                    }
+                }
+            );
+        };
+
+        window.confirmDeleteVote = function(creationId, voteId) {
+            if (!isAdmin) return;
+            openConfirmModal(
+                'Supprimer cet avis ?',
+                'Cet avis sera définitivement retiré de la création.',
+                async () => {
+                    const item = creations.find(c => c.id === creationId);
+                    if (!item) return;
+                    try {
+                        const filtered = (item.votes || []).filter(v => v.id !== voteId);
+                        await updateDoc(doc(db, 'creations', creationId), { votes: filtered });
+                        showToast('Avis supprimé.');
+                    } catch (err) {
+                        handleFirestoreError(err);
+                        showToast('Erreur lors de la suppression.', true);
+                    }
+                }
+            );
+        };
+
+        // ==================== ZOOM MODAL ====================
+        window.openZoomModal = function(id) {
+            const item = creations.find(c => c.id === id);
+            if (!item) return;
+            document.getElementById('zoom-image').src = item.image;
+            const m = document.getElementById('zoom-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeZoomModal = function() {
+            const m = document.getElementById('zoom-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                window.closeAdminLoginModal();
+                window.closeReviewModal();
+                window.closeConfirmModal();
+                window.closeZoomModal();
+            }
+        });
+
+        // Start App
+        updateAdminUI();
+        startRealtimeSync();
+    </script>
+</body>
+</html>
